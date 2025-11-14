@@ -11,12 +11,16 @@ BUILDDIR      = build
 PAPEROPT_a4     = -D latex_paper_size=a4
 PAPEROPT_letter = -D latex_paper_size=letter
 ALLSPHINXOPTS   = -W --keep-going -n -d $(BUILDDIR)/doctrees $(PAPEROPT_$(PAPER)) $(SPHINXOPTS) source
+ALLSPHINXOPTS_ZH = -W --keep-going -n -d $(BUILDDIR)/doctrees-zh $(PAPEROPT_$(PAPER)) $(SPHINXOPTS) source-zh
 
-.PHONY: help clean html dirhtml singlehtml pickle json htmlhelp epub latex latexpdf text man changes linkcheck doctest lh lp
+.PHONY: help clean html html-zh zh all dirhtml singlehtml pickle json htmlhelp epub latex latexpdf text man changes linkcheck doctest lh lp
 
 help:
 	@echo "Please use \`make <target>' where <target> is one of"
 	@echo "  html       to make standalone HTML files"
+	@echo "  html-zh    to make standalone HTML files (Chinese)"
+	@echo "  html zh    to make Chinese HTML files"
+	@echo "  html all   to make both English and Chinese HTML files"
 	@echo "  dirhtml    to make HTML files named index.html in directories"
 	@echo "  singlehtml to make a single large HTML file"
 	@echo "  pickle     to make pickle files"
@@ -37,9 +41,15 @@ clean:
 	-rm -rf $(BUILDDIR)/*
 
 html:
-	$(SPHINXBUILD) -b html $(ALLSPHINXOPTS) $(BUILDDIR)/html
-	@echo
-	@echo "Build finished. The HTML pages are in $(BUILDDIR)/html."
+	@if test "$(filter zh,$(MAKECMDGOALS))" = "zh"; then \
+		$(MAKE) html-zh; \
+	elif test "$(filter all,$(MAKECMDGOALS))" = "all"; then \
+		$(MAKE) all; \
+	else \
+		$(SPHINXBUILD) -b html $(ALLSPHINXOPTS) $(BUILDDIR)/html; \
+		echo; \
+		echo "Build finished. The HTML pages are in $(BUILDDIR)/html."; \
+	fi
 
 dirhtml:
 	$(SPHINXBUILD) -b dirhtml $(ALLSPHINXOPTS) $(BUILDDIR)/dirhtml
@@ -118,3 +128,15 @@ lh:
 
 lp:
 	xterm -hold -e bash -c '$(MAKE) latexpdf ; python -B -c "import live; live.livepdf()"'
+
+html-zh:
+	$(SPHINXBUILD) -b html $(ALLSPHINXOPTS_ZH) $(BUILDDIR)/html-zh
+	@echo
+	@echo "Build finished. The Chinese HTML pages are in $(BUILDDIR)/html-zh."
+
+zh:
+	@:
+
+all:
+	$(SPHINXBUILD) -b html $(ALLSPHINXOPTS) $(BUILDDIR)/html
+	$(SPHINXBUILD) -b html $(ALLSPHINXOPTS_ZH) $(BUILDDIR)/html-zh
